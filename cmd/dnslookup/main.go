@@ -30,7 +30,7 @@ func main() {
 	if *healthcheck {
 		port, ok := os.LookupEnv("PORT")
 		if !ok {
-			port = "8080"
+			port = "8082"
 		}
 		os.Exit(web.CheckHealth(port))
 	}

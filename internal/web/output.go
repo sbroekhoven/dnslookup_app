@@ -51,7 +51,7 @@ type pageData struct {
 	SiteURL        string
 	BaseURL        string
 	TinylyticsSite string
-	Resolvers      []dnsquery.Resolver
+	ResolverGroups []resolverGroup
 
 	// What was entered in the form
 	Input    string
@@ -68,7 +68,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, data
 	data.PageTitle = s.cfg.SiteTitle
 	data.SiteURL = s.cfg.SiteURL
 	data.TinylyticsSite = s.cfg.TinylyticsSite
-	data.Resolvers = s.cfg.Resolvers
+	data.ResolverGroups = s.resolverGroups()
 	data.BaseURL = s.baseURL(r)
 	if data.Resolver == "" {
 		data.Resolver = s.cfg.DefaultResolver
@@ -83,6 +83,33 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, data
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	buf.WriteTo(w)
+}
+
+// resolverGroup is a group in the resolver dropdown
+type resolverGroup struct {
+	Label     string
+	Resolvers []dnsquery.Resolver
+}
+
+// resolverGroups splits the resolvers into encrypted and plain DNS, and
+// leaves out a group that has none
+func (s *Server) resolverGroups() []resolverGroup {
+	encrypted := resolverGroup{Label: "DNS over TLS (encrypted)"}
+	plain := resolverGroup{Label: "Plain DNS (not encrypted)"}
+	for _, r := range s.cfg.Resolvers {
+		if r.Encrypted() {
+			encrypted.Resolvers = append(encrypted.Resolvers, r)
+		} else {
+			plain.Resolvers = append(plain.Resolvers, r)
+		}
+	}
+	var groups []resolverGroup
+	for _, g := range []resolverGroup{encrypted, plain} {
+		if len(g.Resolvers) > 0 {
+			groups = append(groups, g)
+		}
+	}
+	return groups
 }
 
 // baseURL is the site's address for links and examples: SITE_URL, or else

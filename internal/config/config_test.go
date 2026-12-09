@@ -21,7 +21,7 @@ func TestDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.SiteTitle != "DNS lookup" || c.Port != "8080" || c.SiteURL != "" {
+	if c.SiteTitle != "DNS lookup" || c.Port != "8082" || c.SiteURL != "" {
 		t.Errorf("site settings: %+v", c)
 	}
 	if !c.BlockInternalNames || c.TrustProxy || c.TrustCloudflare {
@@ -42,7 +42,7 @@ func TestCustom(t *testing.T) {
 	c, err := Load(env(map[string]string{
 		"SITE_TITLE":            "DNS",
 		"SITE_URL":              "https://dns.suspiciousbytes.com/",
-		"PORT":                  "8082",
+		"PORT":                  "9000",
 		"TINYLYTICS_SITE":       "abc_DEF-123",
 		"TRUST_PROXY":           "true",
 		"RESOLVERS":             "own=192.0.2.53@udp,quad9=9.9.9.9@tls#dns.quad9.net",

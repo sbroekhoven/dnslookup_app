@@ -25,8 +25,12 @@
                 <label>
                     Resolver
                     <select name="resolver">
-                        {{ range .Resolvers }}
-                        <option value="{{.Name}}" {{if eq .Name $.Resolver}}selected{{end}}>{{.Name}} ({{.Protocol}})</option>
+                        {{ range .ResolverGroups }}
+                        <optgroup label="{{.Label}}">
+                            {{ range .Resolvers }}
+                            <option value="{{.Name}}" {{if eq .Name $.Resolver}}selected{{end}}>{{.Name}} ({{.Addr}})</option>
+                            {{ end }}
+                        </optgroup>
                         {{ end }}
                     </select>
                 </label>
@@ -44,6 +48,7 @@
                 {{ with .IP }}Reverse lookup of <code>{{.}}</code>. {{ end }}
                 Asked <strong>{{.Resolver.Name}}</strong> ({{.Resolver.Addr}}, {{.Resolver.Protocol}}).
                 {{ if .Validated }}<mark>DNSSEC validated</mark> by the resolver.{{ end }}
+                {{ if not .Resolver.Encrypted }}<br><small>Plain DNS is not encrypted, so the answer could be changed on the way.</small>{{ end }}
             </p>
 
             {{ if .NXDomain }}

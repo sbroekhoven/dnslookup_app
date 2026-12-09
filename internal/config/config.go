@@ -46,7 +46,7 @@ func Load(lookup LookupFunc) (*Config, error) {
 	c := &Config{
 		SiteTitle:            env.str("SITE_TITLE", "DNS lookup"),
 		SiteURL:              strings.TrimRight(env.str("SITE_URL", ""), "/"),
-		Port:                 env.str("PORT", "8080"),
+		Port:                 env.str("PORT", "8082"),
 		TinylyticsSite:       env.str("TINYLYTICS_SITE", ""),
 		TrustProxy:           env.bool("TRUST_PROXY", false),
 		TrustCloudflare:      env.bool("TRUST_CLOUDFLARE", false),

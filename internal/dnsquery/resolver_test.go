@@ -40,10 +40,28 @@ func TestParseResolversInvalid(t *testing.T) {
 	}
 }
 
-func TestDefaultResolversUseTLS(t *testing.T) {
+func TestDefaultResolvers(t *testing.T) {
+	if !DefaultResolvers[0].Encrypted() {
+		t.Error("the first resolver is the default, and should use DNS over TLS")
+	}
+	plain := 0
 	for _, r := range DefaultResolvers {
-		if r.Net != "tcp-tls" || r.TLSServerName == "" {
-			t.Errorf("%s: default resolvers should use DNS over TLS with a server name", r.Name)
+		if r.Encrypted() && r.TLSServerName == "" {
+			t.Errorf("%s: DNS over TLS needs a server name to check the certificate", r.Name)
 		}
+		if !r.Encrypted() {
+			plain++
+		}
+		// Each entry must survive the RESOLVERS format
+		s := r.Name + "=" + r.Addr + "@" + map[string]string{"udp": "udp", "tcp-tls": "tls"}[r.Net]
+		if r.TLSServerName != "" {
+			s += "#" + r.TLSServerName
+		}
+		if got, err := ParseResolvers(s); err != nil || got[0] != r {
+			t.Errorf("%s: round trip gave %+v, %v", r.Name, got, err)
+		}
+	}
+	if plain == 0 {
+		t.Error("expected plain DNS resolvers too")
 	}
 }

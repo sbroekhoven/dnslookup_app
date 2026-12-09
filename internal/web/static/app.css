@@ -17,6 +17,14 @@ article.warning {
     border-left: 0.25rem solid var(--pico-mark-background-color);
 }
 
+/* Keep the button next to the input at its natural width, so "Look up"
+   stays on one line */
+fieldset[role="group"] button {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+}
+
 /* A record type that failed */
 td.problem {
     color: var(--pico-del-color);

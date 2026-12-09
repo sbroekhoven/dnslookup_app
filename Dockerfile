@@ -25,8 +25,8 @@ COPY --from=builder /out/dnslookup ./dnslookup
 
 USER 10001
 
-ENV PORT=8080
-EXPOSE 8080
+ENV PORT=8082
+EXPOSE 8082
 
 # The binary checks its own /healthz, so no curl or wget is needed
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \

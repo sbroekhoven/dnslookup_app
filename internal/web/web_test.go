@@ -85,7 +85,7 @@ func TestHomeHTML(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/html") {
 		t.Fatalf("got %d %s", rec.Code, rec.Header().Get("Content-Type"))
 	}
-	for _, want := range []string{`action="/lookup"`, `<option value="MX"`, `value="quad9"`, "A <a href=\"https://suspiciousbytes.com\">suspiciousbytes.com</a> project", "curl http://example.com/example.com/mx"} {
+	for _, want := range []string{`action="/lookup"`, `<option value="MX"`, `value="quad9"`, `value="quad9-plain"`, `<optgroup label="DNS over TLS (encrypted)">`, `<optgroup label="Plain DNS (not encrypted)">`, "A <a href=\"https://suspiciousbytes.com\">suspiciousbytes.com</a> project", "curl http://example.com/example.com/mx"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("home page is missing %q", want)
 		}

@@ -21,25 +21,32 @@ type Resolver struct {
 	TLSServerName string
 }
 
+// Encrypted reports whether the resolver uses DNS over TLS
+func (r Resolver) Encrypted() bool { return r.Net == "tcp-tls" }
+
 // Protocol describes how the resolver is reached
 func (r Resolver) Protocol() string {
 	switch r.Net {
 	case "tcp-tls":
 		return "DNS over TLS"
 	case "tcp":
-		return "TCP"
+		return "plain DNS over TCP"
 	default:
-		return "UDP"
+		return "plain DNS"
 	}
 }
 
-// DefaultResolvers are used when RESOLVERS isn't set. All of them use DNS
-// over TLS, so the queries are encrypted and the answers can't be changed
-// on the way.
+// DefaultResolvers are used when RESOLVERS isn't set: each public resolver
+// over DNS over TLS, which is encrypted and can't be changed on the way, and
+// over plain DNS (UDP, with TCP for large answers), which is what most
+// computers use and is handy to compare with.
 var DefaultResolvers = []Resolver{
 	{Name: "cloudflare", Addr: "1.1.1.1:853", Net: "tcp-tls", TLSServerName: "one.one.one.one"},
 	{Name: "google", Addr: "8.8.8.8:853", Net: "tcp-tls", TLSServerName: "dns.google"},
 	{Name: "quad9", Addr: "9.9.9.9:853", Net: "tcp-tls", TLSServerName: "dns.quad9.net"},
+	{Name: "cloudflare-plain", Addr: "1.1.1.1:53", Net: "udp"},
+	{Name: "google-plain", Addr: "8.8.8.8:53", Net: "udp"},
+	{Name: "quad9-plain", Addr: "9.9.9.9:53", Net: "udp"},
 }
 
 var resolverName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)

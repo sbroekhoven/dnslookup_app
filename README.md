@@ -5,7 +5,7 @@ A self-hostable web app for DNS lookups, like `dig`, in your browser or with cur
 - Look up A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV, PTR, DS, DNSKEY, HTTPS, SVCB and TLSA records.
 - Enter an IP address to get its name (PTR).
 - Internationalized names like `bücher.de` work.
-- Choose between resolvers: Cloudflare, Google and Quad9 by default, all over encrypted DNS over TLS. The page shows whether the resolver validated the answer with DNSSEC.
+- Choose between resolvers: Cloudflare, Google and Quad9 by default, each over encrypted DNS over TLS and over plain DNS, so you can compare. The page shows whether the resolver validated the answer with DNSSEC.
 - Plain text for curl, JSON for scripts, HTML for browsers.
 - One binary with Pico CSS built in. Nothing loads from a CDN.
 
@@ -84,8 +84,8 @@ Everything is optional. Settings are read from environment variables, or from a 
 |---|---|---|
 | `SITE_TITLE` | `DNS lookup` | Title of the site |
 | `SITE_URL` | | Public address, for links and the curl examples. Without it, the address of the request is used. |
-| `PORT` | `8080` | Port to listen on. With docker compose: the port on the host. |
-| `RESOLVERS` | Cloudflare, Google, Quad9 over TLS | Resolvers to choose from, see below |
+| `PORT` | `8082` | Port to listen on. With docker compose the same port is used on the host. |
+| `RESOLVERS` | Cloudflare, Google, Quad9 over TLS and plain DNS | Resolvers to choose from, see below |
 | `DEFAULT_RESOLVER` | the first one | Resolver used when none is chosen |
 | `BLOCK_INTERNAL_NAMES` | `true` | Refuse internal names and private addresses |
 | `RATE_LIMIT_PER_MINUTE` | `30` | Lookups per minute per visitor, `0` turns it off |
@@ -102,11 +102,11 @@ A mistake in the settings stops the app at startup, with a message that names th
 ### Resolvers
 
 ```bash
-RESOLVERS=cloudflare=1.1.1.1:853@tls#one.one.one.one,google=8.8.8.8:853@tls#dns.google,quad9=9.9.9.9:853@tls#dns.quad9.net
+RESOLVERS=cloudflare=1.1.1.1:853@tls#one.one.one.one,google=8.8.8.8:853@tls#dns.google,quad9=9.9.9.9:853@tls#dns.quad9.net,cloudflare-plain=1.1.1.1@udp,google-plain=8.8.8.8@udp,quad9-plain=9.9.9.9@udp
 ```
 
 Each entry is `name=host:port@protocol#tls-server-name`:
-- `protocol` is `udp`, `tcp` or `tls` (DNS over TLS).
+- `protocol` is `udp` (plain DNS, with TCP for answers too big for UDP), `tcp` or `tls` (DNS over TLS). Plain DNS is not encrypted, so answers could be changed on the way; the page says so.
 - The port defaults to 53, or 853 for TLS.
 - DNS over TLS to an IP address needs `#tls-server-name`, so the certificate can be checked.
 
@@ -131,7 +131,7 @@ Copy-Item .env.example .env   # optional
 go run ./cmd/dnslookup
 ```
 
-Open http://localhost:8080. When this folder is inside a Go workspace (a `go.work` file higher up), set `GOWORK=off` first (`$env:GOWORK = "off"` in PowerShell).
+Open http://localhost:8082. When this folder is inside a Go workspace (a `go.work` file higher up), set `GOWORK=off` first (`$env:GOWORK = "off"` in PowerShell).
 
 As a systemd service, after `go build -o /opt/dnslookup/dnslookup ./cmd/dnslookup`:
 
@@ -173,7 +173,7 @@ To build the image yourself:
 
 ```bash
 docker build -t dnslookup .
-docker run --rm -p 8080:8080 --env-file .env dnslookup
+docker run --rm -p 8082:8082 --env-file .env dnslookup
 ```
 
 ### Behind a reverse proxy
@@ -182,7 +182,7 @@ Point the proxy at `127.0.0.1:PORT` and set `TRUST_PROXY=true`, so the rate limi
 
 ```nginx
 location / {
-    proxy_pass http://127.0.0.1:8080;
+    proxy_pass http://127.0.0.1:8082;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
