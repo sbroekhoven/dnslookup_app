@@ -1,0 +1,28 @@
+/* Same base styles as unshortened and go-myip */
+
+/* Keep long values like TXT records and IPv6 addresses from stretching the
+   page on small screens */
+.url {
+    overflow-wrap: anywhere;
+}
+
+/* Error message in Pico's red */
+article.error {
+    border-left: 0.25rem solid var(--pico-del-color);
+    color: var(--pico-del-color);
+}
+
+/* Warning or note */
+article.warning {
+    border-left: 0.25rem solid var(--pico-mark-background-color);
+}
+
+/* A record type that failed */
+td.problem {
+    color: var(--pico-del-color);
+}
+
+/* Record values can be long; let them wrap instead of scrolling */
+td code {
+    white-space: pre-wrap;
+}

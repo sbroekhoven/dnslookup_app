@@ -1,0 +1,20 @@
+services:
+  dnslookup:
+    image: ghcr.io/sbroekhoven/dnslookup_app:latest
+    container_name: dnslookup
+    restart: unless-stopped
+    ports:
+      # Only reachable from this machine, for a reverse proxy on the host.
+      # Use "${PORT:-8080}:8080" to make it reachable from other machines.
+      - "127.0.0.1:${PORT:-8080}:8080"
+    env_file:
+      - .env
+    environment:
+      # The app always listens on 8080 inside the container; PORT in .env
+      # only sets the port on the host (above)
+      - PORT=8080
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

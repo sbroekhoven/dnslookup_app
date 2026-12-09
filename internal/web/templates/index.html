@@ -1,0 +1,122 @@
+{{define "index"}}{{template "head" .}}
+    <main class="container">
+        <hgroup>
+            <h1>DNS lookup</h1>
+            <p>Look up the DNS records of a domain, or the name of an IP address.</p>
+        </hgroup>
+
+        <form action="/lookup" method="get">
+            <fieldset role="group">
+                <input type="text" name="name" value="{{.Input}}" placeholder="example.com or 8.8.8.8"
+                    aria-label="Domain name or IP address" maxlength="1024" inputmode="url"
+                    autocapitalize="off" autocorrect="off" spellcheck="false" required {{if not .Result}}autofocus{{end}}>
+                <button type="submit">Look up</button>
+            </fieldset>
+            <div class="grid">
+                <label>
+                    Record type
+                    <select name="type">
+                        <option value="">Common types</option>
+                        {{ range typeNames }}
+                        <option value="{{.}}" {{if eq . $.Type}}selected{{end}}>{{.}}</option>
+                        {{ end }}
+                    </select>
+                </label>
+                <label>
+                    Resolver
+                    <select name="resolver">
+                        {{ range .Resolvers }}
+                        <option value="{{.Name}}" {{if eq .Name $.Resolver}}selected{{end}}>{{.Name}} ({{.Protocol}})</option>
+                        {{ end }}
+                    </select>
+                </label>
+            </div>
+        </form>
+
+        {{ with .Error }}
+        <article class="error" role="alert"><strong>Error:</strong> {{.}}</article>
+        {{ end }}
+
+        {{ with .Result }}
+        <section aria-labelledby="results">
+            <h2 id="results" class="url">{{.Name}}</h2>
+            <p>
+                {{ with .IP }}Reverse lookup of <code>{{.}}</code>. {{ end }}
+                Asked <strong>{{.Resolver.Name}}</strong> ({{.Resolver.Addr}}, {{.Resolver.Protocol}}).
+                {{ if .Validated }}<mark>DNSSEC validated</mark> by the resolver.{{ end }}
+            </p>
+
+            {{ if .NXDomain }}
+            <article class="warning" role="status"><strong>This name does not exist</strong> (NXDOMAIN).</article>
+            {{ end }}
+
+            {{ if .Records }}
+            <div class="overflow-auto">
+                <table class="striped">
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">TTL</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ range .Records }}
+                        <tr>
+                            <td class="url">{{.Name}}</td>
+                            <td>{{.TTL}}</td>
+                            <td>{{.Type}}</td>
+                            <td class="url"><code>{{.Value}}</code></td>
+                        </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+            {{ else if not .NXDomain }}
+            <p>No records found.</p>
+            {{ end }}
+
+            {{ with .Authority }}
+            <details>
+                <summary>Authority (SOA)</summary>
+                {{ range . }}<p class="url"><code>{{.Name}} {{.TTL}} IN {{.Type}} {{.Value}}</code></p>{{ end }}
+            </details>
+            {{ end }}
+
+            <details>
+                <summary>Status per record type</summary>
+                <table>
+                    <tbody>
+                        {{ range .Statuses }}
+                        <tr>
+                            <th scope="row">{{.Type}}</th>
+                            <td{{if .Problem}} class="problem"{{end}}>{{.Text}}</td>
+                        </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </details>
+
+            <p>
+                <small>Link to this lookup: <a href="{{.ShareURL}}" class="url">{{.ShareURL}}</a></small><br>
+                <small>With curl: <code class="url">{{.Curl}}</code></small>
+            </p>
+        </section>
+        {{ else }}
+        <section>
+            <h2>Use it from the command line</h2>
+            <p>Without a browser you get plain text, like <code>dig</code>:</p>
+            <pre><code>curl {{.BaseURL}}/example.com
+curl {{.BaseURL}}/example.com/mx
+curl {{.BaseURL}}/example.com/mx,txt
+curl {{.BaseURL}}/8.8.8.8
+curl "{{.BaseURL}}/example.com/a?short"
+curl -H "Accept: application/json" {{.BaseURL}}/example.com</code></pre>
+            <p>In PowerShell, use <code>curl.exe</code> or
+                <code>Invoke-RestMethod {{.BaseURL}}/example.com/mx</code>.</p>
+            <p>Run <code>curl {{.BaseURL}}</code> for all options.</p>
+        </section>
+        {{ end }}
+    </main>
+{{template "footer" .}}{{end}}

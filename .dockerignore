@@ -1,0 +1,9 @@
+.git
+.github
+.env
+*.md
+docker-compose.yml
+dnslookup
+*.exe
+*.test
+*.out

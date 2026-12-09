@@ -1,0 +1,51 @@
+{{define "head"}}
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="author" content="Sebastian Broekhoven">
+    <meta name="description" content="Look up DNS records like A, MX, TXT and CAA, in your browser or with curl.">
+    <title>{{ with .Result }}{{.Name}} - {{ end }}{{.PageTitle}}</title>
+    {{ if or .Result .Error }}
+    <meta name="robots" content="noindex">
+    {{ else }}{{ with .SiteURL }}
+    <link rel="canonical" href="{{.}}/">
+    <meta property="og:url" content="{{.}}/">
+    {{ end }}{{ end }}
+    <meta property="og:title" content="{{.PageTitle}}">
+    <meta property="og:description" content="Look up DNS records in your browser or with curl.">
+    <link rel="stylesheet" href="/static/pico.min.css">
+    <link rel="stylesheet" href="/static/app.css">
+    {{ with .TinylyticsSite }}
+    <script defer src="https://tinylytics.app/js/script.js" data-site="{{.}}"></script>
+    {{ end }}
+</head>
+
+<body>
+    <header class="container">
+        <nav>
+            <ul>
+                <li><a href="/" class="contrast"><strong>{{.PageTitle}}</strong></a></li>
+            </ul>
+            <ul>
+                <li><a href="https://github.com/sbroekhoven/dnslookup_app">Source on GitHub</a></li>
+            </ul>
+        </nav>
+    </header>
+{{end}}
+
+{{define "footer"}}
+    <footer class="container">
+        <small>
+            Open source: this site is <a href="https://github.com/sbroekhoven/dnslookup_app">dnslookup_app</a>.
+            <br>
+            A <a href="https://suspiciousbytes.com">suspiciousbytes.com</a> project.
+        </small>
+    </footer>
+</body>
+
+</html>
+{{end}}
